@@ -8,7 +8,8 @@ All outputs are written into an "analysis" folder inside the run folder.
 Usage:
     python run_pipeline.py <run_folder> [--seed <record_id>] [--dt 5]
 
-If --seed is not given, the alert is the first Registry Run-key event in the run.
+If --seed is not given, the alert is the attack's Registry Run-key event (step 2).
+Windows itself may also write Run keys after boot, so only attack-labelled events are used.
 """
 import argparse
 import csv
@@ -54,7 +55,7 @@ def main():
     with open(p("labelled.csv"), encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     seed = a.seed or next((r["record_id"] for r in rows
-                           if r["event_type"] == "registry_set"
+                           if r["event_type"] == "registry_set" and r["label"] == "attack"
                            and "\\currentversion\\run" in r["target_object"].lower()), None)
     if not seed:
         sys.exit("No seed given and no Run-key event found; pass --seed <record_id>.")

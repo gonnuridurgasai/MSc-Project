@@ -61,7 +61,7 @@ if run or "result" in st.session_state:
         gt_links = label_ground_truth.label(rows, gt)
         gt_set = {(a, b) for a, b, _ in gt_links}
 
-        seed = next((r["record_id"] for r in rows if r["event_type"] == "registry_set"
+        seed = next((r["record_id"] for r in rows if r["event_type"] == "registry_set" and r["label"] == "attack"
                      and "\\currentversion\\run" in r["target_object"].lower()), None)
         if seed is None:
             seed = next(r["record_id"] for r in rows if r["label"] == "attack")
